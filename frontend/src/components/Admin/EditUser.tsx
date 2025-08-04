@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Controller, type SubmitHandler, useForm } from "react-hook-form"
 
 import {
@@ -30,17 +30,52 @@ import {
 import { Field } from "../ui/field"
 
 interface EditUserProps {
-  user: UserPublic
+  user: UserPublic & {
+    user_type?: { id: string; name: string } | null;
+    hospital?: { id: string; name: string } | null;
+  }
 }
 
 interface UserUpdateForm extends UserUpdate {
   confirm_password?: string
+  user_type_id?: string
+  hospital_id?: string
 }
 
 const EditUser = ({ user }: EditUserProps) => {
   const [isOpen, setIsOpen] = useState(false)
   const queryClient = useQueryClient()
   const { showSuccessToast } = useCustomToast()
+  
+  // Fetch user types
+  const { data: userTypes, isLoading: isLoadingUserTypes } = useQuery<{ id: string; name: string }[]>({
+    queryKey: ["userTypes"],
+    queryFn: async () => {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const response = await fetch(`${apiUrl}/api/v1/users/user-types`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+        },
+      });
+      if (!response.ok) throw new Error("Failed to fetch user types");
+      return response.json();
+    },
+  })
+
+  // Fetch hospitals
+  const { data: hospitals, isLoading: isLoadingHospitals } = useQuery<{ id: string; name: string }[]>({
+    queryKey: ["hospitals"],
+    queryFn: async () => {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const response = await fetch(`${apiUrl}/api/v1/hospitals/`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+        },
+      });
+      if (!response.ok) throw new Error("Failed to fetch hospitals");
+      return response.json();
+    },
+  })
   const {
     control,
     register,
@@ -51,7 +86,11 @@ const EditUser = ({ user }: EditUserProps) => {
   } = useForm<UserUpdateForm>({
     mode: "onBlur",
     criteriaMode: "all",
-    defaultValues: user,
+    defaultValues: {
+      ...user,
+      user_type_id: user.user_type?.id,
+      hospital_id: user.hospital?.id,
+    },
   })
 
   const mutation = useMutation({
@@ -161,6 +200,50 @@ const EditUser = ({ user }: EditUserProps) => {
                   placeholder="Password"
                   type="password"
                 />
+              </Field>
+
+              <Field label="User Type">
+                <select
+                  {...register("user_type_id")}
+                  disabled={isLoadingUserTypes}
+                  style={{
+                    width: "100%",
+                    padding: "0.5rem",
+                    borderRadius: "0.375rem",
+                    border: "1px solid #e2e8f0",
+                    backgroundColor: "white",
+                    fontSize: "1rem",
+                  }}
+                >
+                  <option value="">None</option>
+                  {userTypes?.map((userType) => (
+                    <option key={userType.id} value={userType.id}>
+                      {userType.name.charAt(0).toUpperCase() + userType.name.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              <Field label="Hospital">
+                <select
+                  {...register("hospital_id")}
+                  disabled={isLoadingHospitals}
+                  style={{
+                    width: "100%",
+                    padding: "0.5rem",
+                    borderRadius: "0.375rem",
+                    border: "1px solid #e2e8f0",
+                    backgroundColor: "white",
+                    fontSize: "1rem",
+                  }}
+                >
+                  <option value="">None</option>
+                  {hospitals?.map((hospital) => (
+                    <option key={hospital.id} value={hospital.id}>
+                      {hospital.name}
+                    </option>
+                  ))}
+                </select>
               </Field>
             </VStack>
 

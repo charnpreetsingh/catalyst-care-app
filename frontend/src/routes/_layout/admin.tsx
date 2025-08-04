@@ -117,7 +117,7 @@ function Admin() {
   return (
     <Container maxW="full">
       <Heading size="lg" pt={12}>
-        Users Management
+        CatalystCare Admin - Users Management
       </Heading>
 
       <AddUser />

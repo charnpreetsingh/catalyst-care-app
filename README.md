@@ -1,239 +1,352 @@
-# Full Stack FastAPI Template
+# Catalyst Care - Healthcare Feedback System
 
-<a href="https://github.com/fastapi/full-stack-fastapi-template/actions?query=workflow%3ATest" target="_blank"><img src="https://github.com/fastapi/full-stack-fastapi-template/workflows/Test/badge.svg" alt="Test"></a>
-<a href="https://coverage-badge.samuelcolvin.workers.dev/redirect/fastapi/full-stack-fastapi-template" target="_blank"><img src="https://coverage-badge.samuelcolvin.workers.dev/fastapi/full-stack-fastapi-template.svg" alt="Coverage"></a>
+A modern healthcare feedback management system built with FastAPI and React, designed to collect and analyze patient feedback for healthcare facilities.
 
-## Technology Stack and Features
+## 🚀 Quick Start
 
-- ⚡ [**FastAPI**](https://fastapi.tiangolo.com) for the Python backend API.
-    - 🧰 [SQLModel](https://sqlmodel.tiangolo.com) for the Python SQL database interactions (ORM).
-    - 🔍 [Pydantic](https://docs.pydantic.dev), used by FastAPI, for the data validation and settings management.
-    - 💾 [PostgreSQL](https://www.postgresql.org) as the SQL database.
-- 🚀 [React](https://react.dev) for the frontend.
-    - 💃 Using TypeScript, hooks, Vite, and other parts of a modern frontend stack.
-    - 🎨 [Chakra UI](https://chakra-ui.com) for the frontend components.
-    - 🤖 An automatically generated frontend client.
-    - 🧪 [Playwright](https://playwright.dev) for End-to-End testing.
-    - 🦇 Dark mode support.
-- 🐋 [Docker Compose](https://www.docker.com) for development and production.
-- 🔒 Secure password hashing by default.
-- 🔑 JWT (JSON Web Token) authentication.
-- 📫 Email based password recovery.
-- ✅ Tests with [Pytest](https://pytest.org).
-- 📞 [Traefik](https://traefik.io) as a reverse proxy / load balancer.
-- 🚢 Deployment instructions using Docker Compose, including how to set up a frontend Traefik proxy to handle automatic HTTPS certificates.
-- 🏭 CI (continuous integration) and CD (continuous deployment) based on GitHub Actions.
+### Prerequisites
 
-### Dashboard Login
+- 🐳 [Docker](https://www.docker.com/) and Docker Compose
+- 🐍 Python 3.10+
+- 📦 Node.js 18+ with npm
+- 🔧 [uv](https://docs.astral.sh/uv/) for Python package management (backend)
+- 🔧 [fnm](https://github.com/Schniz/fnm) or [nvm](https://github.com/nvm-sh/nvm) for Node version management (frontend)
 
-[![API docs](img/login.png)](https://github.com/fastapi/full-stack-fastapi-template)
+### 🏃‍♂️ Get Started in 5 Minutes
 
-### Dashboard - Admin
+1. **Clone the repository**
 
-[![API docs](img/dashboard.png)](https://github.com/fastapi/full-stack-fastapi-template)
+   ```bash
+   git clone https://github.com/your-org/catalyst-care-app.git
+   cd catalyst-care-app
+   ```
 
-### Dashboard - Create User
+2. **Modify environment files**
 
-[![API docs](img/dashboard-create.png)](https://github.com/fastapi/full-stack-fastapi-template)
+   ```bash
+   vim .env
+   ```
 
-### Dashboard - Items
+3. **Start the application**
 
-[![API docs](img/dashboard-items.png)](https://github.com/fastapi/full-stack-fastapi-template)
+   ```bash
+   docker compose up -d
+   ```
 
-### Dashboard - User Settings
+4. **Run database migrations**
 
-[![API docs](img/dashboard-user-settings.png)](https://github.com/fastapi/full-stack-fastapi-template)
+   ```bash
+   docker compose exec backend alembic upgrade head
+   ```
 
-### Dashboard - Dark Mode
+5. **Seed the database** (Important!)
 
-[![API docs](img/dashboard-dark.png)](https://github.com/fastapi/full-stack-fastapi-template)
+   ```bash
+   # Create user types (doctor, patient)
+   docker compose exec backend python scripts/add_user_types.py
 
-### Interactive API Documentation
+   # Create question types and default strategy
+   docker compose exec backend python scripts/seed_question_types.py
+   ```
 
-[![API docs](img/docs.png)](https://github.com/fastapi/full-stack-fastapi-template)
+6. **Access the application**
+   - Frontend: http://localhost:80 (or just http://localhost)
+   - Backend API: http://localhost:8000/api (through proxy: http://localhost/api)
+   - API Documentation: http://localhost:8000/docs (through proxy: http://localhost/docs)
+   - Database Adminer: http://localhost:8080
+   - Mailcatcher: http://localhost:1080
 
-## How To Use It
+### 🔑 Default Credentials
 
-You can **just fork or clone** this repository and use it as is.
+- **Email**: `admin@example.com`
+- **Password**: `changethis`
 
-✨ It just works. ✨
+⚠️ **Important**: Change these credentials before deploying to production!
 
-### How to Use a Private Repository
+## 🏗️ Technology Stack
 
-If you want to have a private repository, GitHub won't allow you to simply fork it as it doesn't allow changing the visibility of forks.
+### Backend
 
-But you can do the following:
+- ⚡ **FastAPI** - Modern Python web framework
+- 🗃️ **PostgreSQL** - Primary database
+- 🔧 **SQLModel** - SQL database ORM
+- 🔐 **JWT** - Authentication
+- 📧 **Email** - Password recovery
+- 🧪 **Pytest** - Testing framework
+- 🔄 **Alembic** - Database migrations
 
-- Create a new GitHub repo, for example `my-full-stack`.
-- Clone this repository manually, set the name with the name of the project you want to use, for example `my-full-stack`:
+### Frontend
 
-```bash
-git clone git@github.com:fastapi/full-stack-fastapi-template.git my-full-stack
+- ⚛️ **React** - UI framework
+- 📘 **TypeScript** - Type safety
+- 🎨 **Tailwind CSS** - Styling
+- 🚦 **TanStack Router** - Routing
+- 🔄 **TanStack Query** - Data fetching
+- ⚡ **Vite** - Build tool
+- 🎭 **Playwright** - E2E testing
+
+## 🔌 Port Configuration
+
+| Service                | Internal Port | External Port | URL                   |
+| ---------------------- | ------------- | ------------- | --------------------- |
+| Frontend (production)  | 80            | 80            | http://localhost      |
+| Frontend (development) | 5173          | 5173          | http://localhost:5173 |
+| Backend API            | 8000          | 8000          | http://localhost:8000 |
+| PostgreSQL             | 5432          | 5432          | localhost:5432        |
+| Adminer                | 8080          | 8080          | http://localhost:8080 |
+| Mailcatcher SMTP       | 1025          | 1025          | localhost:1025        |
+| Mailcatcher Web        | 1080          | 1080          | http://localhost:1080 |
+| Traefik Proxy          | 80            | 80            | http://localhost      |
+
+**Note**: The Traefik proxy routes `/api` and `/docs` to the backend, so you can access them via http://localhost/api and http://localhost/docs respectively.
+
+## 📁 Project Structure
+
+```
+catalyst-care-app/
+├── backend/
+│   ├── app/
+│   │   ├── api/          # API endpoints
+│   │   ├── core/         # Core configurations
+│   │   ├── models.py     # Database models
+│   │   └── crud.py       # Database operations
+│   ├── scripts/          # Utility scripts
+│   │   ├── add_user_types.py      # Seed user types
+│   │   └── seed_question_types.py # Seed question types
+│   └── alembic/          # Database migrations
+├── frontend/
+│   ├── src/
+│   │   ├── client/       # Generated API client
+│   │   ├── components/   # React components
+│   │   ├── routes/       # Page components
+│   │   └── hooks/        # Custom React hooks
+│   └── tests/            # Playwright E2E tests
+└── docker-compose.yml    # Docker configuration
 ```
 
-- Enter into the new directory:
+## 🛠️ Development
+
+### Backend Development
+
+1. **Navigate to backend directory**
+
+   ```bash
+   cd backend
+   ```
+
+2. **Install dependencies**
+
+   ```bash
+   uv sync
+   ```
+
+3. **Activate virtual environment**
+
+   ```bash
+   source .venv/bin/activate
+   ```
+
+4. **Run backend locally** (optional, for debugging)
+
+   ```bash
+   docker compose exec backend bash
+   fastapi run --reload app/main.py
+   ```
+
+5. **Run tests**
+   ```bash
+   docker compose exec backend pytest
+   ```
+
+### Frontend Development
+
+1. **Navigate to frontend directory**
+
+   ```bash
+   cd frontend
+   ```
+
+2. **Install Node.js version**
+
+   ```bash
+   fnm install  # or nvm install
+   fnm use      # or nvm use
+   ```
+
+3. **Install dependencies**
+
+   ```bash
+   npm install
+   ```
+
+4. **Start development server**
+
+   ```bash
+   npm run dev
+   ```
+
+   The frontend will be available at http://localhost:5173
+
+5. **Run tests**
+   ```bash
+   npx playwright test
+   ```
+
+### 🔄 Database Migrations
+
+**Create a new migration** (after modifying models):
 
 ```bash
-cd my-full-stack
+docker compose exec backend alembic revision --autogenerate -m "Description of changes"
 ```
 
-- Set the new origin to your new repository, copy it from the GitHub interface, for example:
+**Apply migrations**:
 
 ```bash
-git remote set-url origin git@github.com:octocat/my-full-stack.git
+docker compose exec backend alembic upgrade head
 ```
 
-- Add this repo as another "remote" to allow you to get updates later:
+### 📝 API Client Generation
+
+When backend API changes, regenerate the frontend client:
 
 ```bash
-git remote add upstream git@github.com:fastapi/full-stack-fastapi-template.git
+# From project root
+./scripts/generate-client.sh
 ```
 
-- Push the code to your new repository:
+Or manually:
 
 ```bash
-git push -u origin master
+cd frontend
+npm run generate-client
 ```
 
-### Update From the Original Template
+## 🧪 Testing
 
-After cloning the repository, and after doing changes, you might want to get the latest changes from this original template.
-
-- Make sure you added the original repository as a remote, you can check it with:
+### Backend Tests
 
 ```bash
-git remote -v
+# Run all tests
+docker compose exec backend pytest
 
-origin    git@github.com:octocat/my-full-stack.git (fetch)
-origin    git@github.com:octocat/my-full-stack.git (push)
-upstream    git@github.com:fastapi/full-stack-fastapi-template.git (fetch)
-upstream    git@github.com:fastapi/full-stack-fastapi-template.git (push)
+# Run with coverage
+docker compose exec backend pytest --cov=app --cov-report=html
+
+# Run specific test file
+docker compose exec backend pytest app/tests/api/routes/test_hospitals.py
 ```
 
-- Pull the latest changes without merging:
+### Frontend Tests
 
 ```bash
-git pull --no-commit upstream master
+# Run E2E tests
+cd frontend
+npx playwright test
+
+# Run in UI mode
+npx playwright test --ui
 ```
 
-This will download the latest changes from this template without committing them, that way you can check everything is right before committing.
+## 📊 Data Model
 
-- If there are conflicts, solve them in your editor.
+The system uses the following key entities:
 
-- Once you are done, commit the changes:
+- **Users**: With roles (doctor, patient, admin)
+- **Hospitals**: Healthcare facilities
+- **SurveyCampaigns**: Feedback campaigns per hospital
+- **Questions**: Survey questions with types (rating, yes/no, free_form)
+- **PatientVisits**: Records of patient visits
+- **QuestionResponses**: Patient feedback responses
 
-```bash
-git merge --continue
-```
+See [patient-feedback-data-model.md](./patient-feedback-data-model.md) for detailed documentation.
 
-### Configure
+## 🔐 Security
 
-You can then update configs in the `.env` files to customize your configurations.
+### Environment Variables
 
-Before deploying it, make sure you change at least the values for:
-
-- `SECRET_KEY`
-- `FIRST_SUPERUSER_PASSWORD`
-- `POSTGRES_PASSWORD`
-
-You can (and should) pass these as environment variables from secrets.
-
-Read the [deployment.md](./deployment.md) docs for more details.
-
-### Generate Secret Keys
-
-Some environment variables in the `.env` file have a default value of `changethis`.
-
-You have to change them with a secret key, to generate secret keys you can run the following command:
+**Generate secure keys**:
 
 ```bash
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-Copy the content and use that as password / secret key. And run that again to generate another secure key.
+**Critical variables to change**:
 
-## How To Use It - Alternative With Copier
+- `SECRET_KEY`
+- `FIRST_SUPERUSER_PASSWORD`
+- `POSTGRES_PASSWORD`
 
-This repository also supports generating a new project using [Copier](https://copier.readthedocs.io).
+### API Security
 
-It will copy all the files, ask you configuration questions, and update the `.env` files with your answers.
+- JWT-based authentication
+- Role-based access control (RBAC)
+- Secure password hashing (bcrypt)
+- CORS configuration
 
-### Install Copier
+## 📦 Deployment
 
-You can install Copier with:
+See [deployment.md](./deployment.md) for detailed deployment instructions.
 
-```bash
-pip install copier
-```
+### Quick Production Setup
 
-Or better, if you have [`pipx`](https://pipx.pypa.io/), you can run it with:
+1. **Update `.env` for production**
+2. **Build and start services**:
+   ```bash
+   docker compose -f docker-compose.yml up -d
+   ```
 
-```bash
-pipx install copier
-```
+## 🤝 Contributing
 
-**Note**: If you have `pipx`, installing copier is optional, you could run it directly.
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
-### Generate a Project With Copier
+### Development Guidelines
 
-Decide a name for your new project's directory, you will use it below. For example, `my-awesome-project`.
+- Follow PEP 8 for Python code
+- Use ESLint and Prettier for JavaScript/TypeScript
+- Write tests for new features
+- Update documentation as needed
 
-Go to the directory that will be the parent of your project, and run the command with your project's name:
+## 📚 Additional Documentation
 
-```bash
-copier copy https://github.com/fastapi/full-stack-fastapi-template my-awesome-project --trust
-```
+- [Backend README](./backend/README.md) - Detailed backend documentation
+- [Frontend README](./frontend/README.md) - Detailed frontend documentation
+- [Architecture Diagrams](./architecture-diagrams.md) - System architecture
+- [Scaling Strategy](./scaling-strategy.md) - Guide for scaling the application
+- [Development Guide](./development.md) - Advanced development topics
 
-If you have `pipx` and you didn't install `copier`, you can run it directly:
+## 🐛 Troubleshooting
 
-```bash
-pipx run copier copy https://github.com/fastapi/full-stack-fastapi-template my-awesome-project --trust
-```
+### Common Issues
 
-**Note** the `--trust` option is necessary to be able to execute a [post-creation script](https://github.com/fastapi/full-stack-fastapi-template/blob/master/.copier/update_dotenv.py) that updates your `.env` files.
+1. **Database connection errors**
 
-### Input Variables
+   - Ensure PostgreSQL container is running: `docker compose ps`
+   - Check database credentials in `.env`
 
-Copier will ask you for some data, you might want to have at hand before generating the project.
+2. **Frontend can't connect to backend**
 
-But don't worry, you can just update any of that in the `.env` files afterwards.
+   - Verify VITE_API_URL in `frontend/.env`
+   - Check CORS settings in backend
 
-The input variables, with their default values (some auto generated) are:
+3. **Missing seed data**
+   - Run seed scripts (see Quick Start step 5)
+   - Check script output for errors
 
-- `project_name`: (default: `"FastAPI Project"`) The name of the project, shown to API users (in .env).
-- `stack_name`: (default: `"fastapi-project"`) The name of the stack used for Docker Compose labels and project name (no spaces, no periods) (in .env).
-- `secret_key`: (default: `"changethis"`) The secret key for the project, used for security, stored in .env, you can generate one with the method above.
-- `first_superuser`: (default: `"admin@example.com"`) The email of the first superuser (in .env).
-- `first_superuser_password`: (default: `"changethis"`) The password of the first superuser (in .env).
-- `smtp_host`: (default: "") The SMTP server host to send emails, you can set it later in .env.
-- `smtp_user`: (default: "") The SMTP server user to send emails, you can set it later in .env.
-- `smtp_password`: (default: "") The SMTP server password to send emails, you can set it later in .env.
-- `emails_from_email`: (default: `"info@example.com"`) The email account to send emails from, you can set it later in .env.
-- `postgres_password`: (default: `"changethis"`) The password for the PostgreSQL database, stored in .env, you can generate one with the method above.
-- `sentry_dsn`: (default: "") The DSN for Sentry, if you are using it, you can set it later in .env.
+### Getting Help
 
-## Backend Development
+- Check existing [GitHub Issues](https://github.com/your-org/catalyst-care/issues)
+- Review API documentation at http://localhost/docs
+- Contact the development team
 
-Backend docs: [backend/README.md](./backend/README.md).
+## 🙏 Acknowledgments
 
-## Frontend Development
+This project is built on top of the excellent [Full Stack FastAPI Template](https://github.com/fastapi/full-stack-fastapi-template) by [Sebastián Ramírez (tiangolo)](https://github.com/tiangolo). The template provides a solid foundation with FastAPI, React, Docker, and many other modern web development best practices.
 
-Frontend docs: [frontend/README.md](./frontend/README.md).
+## 📄 License
 
-## Deployment
-
-Deployment docs: [deployment.md](./deployment.md).
-
-## Development
-
-General development docs: [development.md](./development.md).
-
-This includes using Docker Compose, custom local domains, `.env` configurations, etc.
-
-## Release Notes
-
-Check the file [release-notes.md](./release-notes.md).
-
-## License
-
-The Full Stack FastAPI Template is licensed under the terms of the MIT license.
+This project is licensed under the MIT License - see the LICENSE file for details.

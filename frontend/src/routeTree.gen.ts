@@ -18,8 +18,14 @@ import { Route as LoginImport } from './routes/login'
 import { Route as LayoutImport } from './routes/_layout'
 import { Route as LayoutIndexImport } from './routes/_layout/index'
 import { Route as LayoutSettingsImport } from './routes/_layout/settings'
+import { Route as LayoutPatientVisitsImport } from './routes/_layout/patient-visits'
+import { Route as LayoutMyFeedbackImport } from './routes/_layout/my-feedback'
 import { Route as LayoutItemsImport } from './routes/_layout/items'
+import { Route as LayoutHospitalsImport } from './routes/_layout/hospitals'
+import { Route as LayoutFeedbackImport } from './routes/_layout/feedback'
+import { Route as LayoutCampaignsImport } from './routes/_layout/campaigns'
 import { Route as LayoutAdminImport } from './routes/_layout/admin'
+import { Route as LayoutCampaignsDetailCampaignIdImport } from './routes/_layout/campaigns-detail.$campaignId'
 
 // Create/Update Routes
 
@@ -58,8 +64,33 @@ const LayoutSettingsRoute = LayoutSettingsImport.update({
   getParentRoute: () => LayoutRoute,
 } as any)
 
+const LayoutPatientVisitsRoute = LayoutPatientVisitsImport.update({
+  path: '/patient-visits',
+  getParentRoute: () => LayoutRoute,
+} as any)
+
+const LayoutMyFeedbackRoute = LayoutMyFeedbackImport.update({
+  path: '/my-feedback',
+  getParentRoute: () => LayoutRoute,
+} as any)
+
 const LayoutItemsRoute = LayoutItemsImport.update({
   path: '/items',
+  getParentRoute: () => LayoutRoute,
+} as any)
+
+const LayoutHospitalsRoute = LayoutHospitalsImport.update({
+  path: '/hospitals',
+  getParentRoute: () => LayoutRoute,
+} as any)
+
+const LayoutFeedbackRoute = LayoutFeedbackImport.update({
+  path: '/feedback',
+  getParentRoute: () => LayoutRoute,
+} as any)
+
+const LayoutCampaignsRoute = LayoutCampaignsImport.update({
+  path: '/campaigns',
   getParentRoute: () => LayoutRoute,
 } as any)
 
@@ -67,6 +98,12 @@ const LayoutAdminRoute = LayoutAdminImport.update({
   path: '/admin',
   getParentRoute: () => LayoutRoute,
 } as any)
+
+const LayoutCampaignsDetailCampaignIdRoute =
+  LayoutCampaignsDetailCampaignIdImport.update({
+    path: '/campaigns-detail/$campaignId',
+    getParentRoute: () => LayoutRoute,
+  } as any)
 
 // Populate the FileRoutesByPath interface
 
@@ -96,8 +133,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAdminImport
       parentRoute: typeof LayoutImport
     }
+    '/_layout/campaigns': {
+      preLoaderRoute: typeof LayoutCampaignsImport
+      parentRoute: typeof LayoutImport
+    }
+    '/_layout/feedback': {
+      preLoaderRoute: typeof LayoutFeedbackImport
+      parentRoute: typeof LayoutImport
+    }
+    '/_layout/hospitals': {
+      preLoaderRoute: typeof LayoutHospitalsImport
+      parentRoute: typeof LayoutImport
+    }
     '/_layout/items': {
       preLoaderRoute: typeof LayoutItemsImport
+      parentRoute: typeof LayoutImport
+    }
+    '/_layout/my-feedback': {
+      preLoaderRoute: typeof LayoutMyFeedbackImport
+      parentRoute: typeof LayoutImport
+    }
+    '/_layout/patient-visits': {
+      preLoaderRoute: typeof LayoutPatientVisitsImport
       parentRoute: typeof LayoutImport
     }
     '/_layout/settings': {
@@ -108,6 +165,10 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutIndexImport
       parentRoute: typeof LayoutImport
     }
+    '/_layout/campaigns-detail/$campaignId': {
+      preLoaderRoute: typeof LayoutCampaignsDetailCampaignIdImport
+      parentRoute: typeof LayoutImport
+    }
   }
 }
 
@@ -116,9 +177,15 @@ declare module '@tanstack/react-router' {
 export const routeTree = rootRoute.addChildren([
   LayoutRoute.addChildren([
     LayoutAdminRoute,
+    LayoutCampaignsRoute,
+    LayoutFeedbackRoute,
+    LayoutHospitalsRoute,
     LayoutItemsRoute,
+    LayoutMyFeedbackRoute,
+    LayoutPatientVisitsRoute,
     LayoutSettingsRoute,
     LayoutIndexRoute,
+    LayoutCampaignsDetailCampaignIdRoute,
   ]),
   LoginRoute,
   RecoverPasswordRoute,

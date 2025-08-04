@@ -86,9 +86,30 @@ const Sidebar = () => {
         h="100vh"
         p={4}
       >
-        <Box w="100%">
-          <SidebarItems />
-        </Box>
+        <Flex flexDir="column" justify="space-between" h="100%">
+          <Box>
+            <SidebarItems />
+            <Flex
+              as="button"
+              onClick={logout}
+              alignItems="center"
+              gap={4}
+              px={4}
+              py={2}
+              _hover={{
+                background: "gray.subtle",
+              }}
+            >
+              <FiLogOut />
+              <Text>Log Out</Text>
+            </Flex>
+          </Box>
+          {currentUser?.email && (
+            <Text fontSize="sm" p={2} truncate maxW="sm">
+              Logged in as: {currentUser.email}
+            </Text>
+          )}
+        </Flex>
       </Box>
     </>
   )

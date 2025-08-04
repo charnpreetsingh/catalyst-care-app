@@ -1,34 +1,70 @@
-import { Box, Flex, Icon, Text } from "@chakra-ui/react"
-import { useQueryClient } from "@tanstack/react-query"
-import { Link as RouterLink } from "@tanstack/react-router"
-import { FiBriefcase, FiHome, FiSettings, FiUsers } from "react-icons/fi"
-import type { IconType } from "react-icons/lib"
+import { Box, Flex, Icon, Text } from "@chakra-ui/react";
+import { Link as RouterLink } from "@tanstack/react-router";
+import {
+  FiHome,
+  FiSettings,
+  FiUsers,
+  FiMessageSquare,
+  FiClipboard,
+  FiActivity,
+  FiMapPin,
+  FiFileText,
+} from "react-icons/fi";
+import type { IconType } from "react-icons/lib";
 
-import type { UserPublic } from "@/client"
+import useAuth from "@/hooks/useAuth";
 
-const items = [
+const commonItems = [
   { icon: FiHome, title: "Dashboard", path: "/" },
-  { icon: FiBriefcase, title: "Items", path: "/items" },
   { icon: FiSettings, title: "User Settings", path: "/settings" },
-]
+];
+
+const patientItems = [
+  { icon: FiMessageSquare, title: "Give Feedback", path: "/feedback" },
+  { icon: FiClipboard, title: "My Feedback", path: "/my-feedback" },
+];
 
 interface SidebarItemsProps {
-  onClose?: () => void
+  onClose?: () => void;
 }
 
 interface Item {
-  icon: IconType
-  title: string
-  path: string
+  icon: IconType;
+  title: string;
+  path: string;
 }
 
 const SidebarItems = ({ onClose }: SidebarItemsProps) => {
-  const queryClient = useQueryClient()
-  const currentUser = queryClient.getQueryData<UserPublic>(["currentUser"])
+  const { user } = useAuth();
 
-  const finalItems: Item[] = currentUser?.is_superuser
-    ? [...items, { icon: FiUsers, title: "Admin", path: "/admin" }]
-    : items
+  const adminItems: Item[] = [
+    { icon: FiUsers, title: "Admin", path: "/admin" },
+    { icon: FiMapPin, title: "Hospitals", path: "/hospitals" },
+    { icon: FiActivity, title: "Campaigns", path: "/campaigns" },
+  ];
+
+  const doctorItems: Item[] = [
+    { icon: FiFileText, title: "Patient Visits", path: "/patient-visits" },
+  ];
+
+  let finalItems: Item[] = [...commonItems];
+
+  // Add role-specific items based on user type
+  if (user?.is_superuser) {
+    // Admin users see admin items
+    finalItems = [...finalItems, ...adminItems];
+  }
+  
+  // Check user type for role-specific items
+  const userType = (user as any)?.user_type?.name;
+  
+  if (userType === "doctor") {
+    // Doctors see doctor-specific items
+    finalItems = [...finalItems, ...doctorItems];
+  } else if (userType === "patient") {
+    // Patients see patient-specific items
+    finalItems = [...finalItems, ...patientItems];
+  }
 
   const listItems = finalItems.map(({ icon, title, path }) => (
     <RouterLink key={title} to={path} onClick={onClose}>
@@ -46,7 +82,7 @@ const SidebarItems = ({ onClose }: SidebarItemsProps) => {
         <Text ml={2}>{title}</Text>
       </Flex>
     </RouterLink>
-  ))
+  ));
 
   return (
     <>
@@ -55,7 +91,7 @@ const SidebarItems = ({ onClose }: SidebarItemsProps) => {
       </Text>
       <Box>{listItems}</Box>
     </>
-  )
-}
+  );
+};
 
-export default SidebarItems
+export default SidebarItems;

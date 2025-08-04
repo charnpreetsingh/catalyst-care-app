@@ -23,6 +23,8 @@ from app.models import (
     UsersPublic,
     UserUpdate,
     UserUpdateMe,
+    UserType,
+    UserTypePublic,
 )
 from app.utils import generate_new_account_email, send_email
 
@@ -155,6 +157,16 @@ def register_user(session: SessionDep, user_in: UserRegister) -> Any:
     return user
 
 
+@router.get("/user-types", response_model=list[UserTypePublic])
+def read_user_types(session: SessionDep) -> Any:
+    """
+    Retrieve all user types.
+    """
+    statement = select(UserType)
+    user_types = session.exec(statement).all()
+    return user_types
+
+
 @router.get("/{user_id}", response_model=UserPublic)
 def read_user_by_id(
     user_id: uuid.UUID, session: SessionDep, current_user: CurrentUser
@@ -224,3 +236,5 @@ def delete_user(
     session.delete(user)
     session.commit()
     return Message(message="User deleted successfully")
+
+

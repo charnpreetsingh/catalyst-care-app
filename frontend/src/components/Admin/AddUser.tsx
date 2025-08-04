@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Controller, type SubmitHandler, useForm } from "react-hook-form"
 
 import { type UserCreate, UsersService } from "@/client"
@@ -30,12 +30,56 @@ import { Field } from "../ui/field"
 
 interface UserCreateForm extends UserCreate {
   confirm_password: string
+  user_type_id?: string
+  hospital_id?: string
 }
 
 const AddUser = () => {
   const [isOpen, setIsOpen] = useState(false)
   const queryClient = useQueryClient()
   const { showSuccessToast } = useCustomToast()
+  
+  // Fetch user types
+  const { data: userTypes, isLoading: isLoadingUserTypes } = useQuery<{ id: string; name: string }[]>({
+    queryKey: ["userTypes"],
+    queryFn: async () => {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const response = await fetch(`${apiUrl}/api/v1/users/user-types`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+        },
+      });
+      if (!response.ok) {
+        const error = await response.text();
+        console.error("Failed to fetch user types:", response.status, error);
+        throw new Error("Failed to fetch user types");
+      }
+      const data = await response.json();
+      console.log("User types fetched:", data);
+      return data;
+    },
+  })
+
+  // Fetch hospitals
+  const { data: hospitals, isLoading: isLoadingHospitals } = useQuery<{ id: string; name: string }[]>({
+    queryKey: ["hospitals"],
+    queryFn: async () => {
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+      const response = await fetch(`${apiUrl}/api/v1/hospitals/`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+        },
+      });
+      if (!response.ok) {
+        const error = await response.text();
+        console.error("Failed to fetch hospitals:", response.status, error);
+        throw new Error("Failed to fetch hospitals");
+      }
+      const data = await response.json();
+      console.log("Hospitals fetched:", data);
+      return data;
+    },
+  })
   const {
     control,
     register,
@@ -53,6 +97,8 @@ const AddUser = () => {
       confirm_password: "",
       is_superuser: false,
       is_active: false,
+      user_type_id: undefined,
+      hospital_id: undefined,
     },
   })
 
@@ -166,6 +212,52 @@ const AddUser = () => {
                   placeholder="Password"
                   type="password"
                 />
+              </Field>
+
+              <Field label="User Type">
+                <select
+                  {...register("user_type_id")}
+                  disabled={isLoadingUserTypes}
+                  style={{
+                    width: "100%",
+                    padding: "0.5rem",
+                    borderRadius: "0.375rem",
+                    border: "1px solid #e2e8f0",
+                    backgroundColor: "white",
+                    fontSize: "1rem",
+                  }}
+                >
+                  <option value="">None</option>
+                  {isLoadingUserTypes && <option disabled>Loading...</option>}
+                  {userTypes?.map((userType) => (
+                    <option key={userType.id} value={userType.id}>
+                      {userType.name.charAt(0).toUpperCase() + userType.name.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              <Field label="Hospital">
+                <select
+                  {...register("hospital_id")}
+                  disabled={isLoadingHospitals}
+                  style={{
+                    width: "100%",
+                    padding: "0.5rem",
+                    borderRadius: "0.375rem",
+                    border: "1px solid #e2e8f0",
+                    backgroundColor: "white",
+                    fontSize: "1rem",
+                  }}
+                >
+                  <option value="">None</option>
+                  {isLoadingHospitals && <option disabled>Loading...</option>}
+                  {hospitals?.map((hospital) => (
+                    <option key={hospital.id} value={hospital.id}>
+                      {hospital.name}
+                    </option>
+                  ))}
+                </select>
               </Field>
             </VStack>
 
